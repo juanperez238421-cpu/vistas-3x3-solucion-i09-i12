@@ -46,7 +46,7 @@ input {
   margin: 0 auto;
   padding: clamp(10px, 1vw, 18px) 0;
   display: grid;
-  grid-template-columns: minmax(560px, 42%) minmax(720px, 58%);
+  grid-template-columns: 1fr;
   gap: var(--shell-gap);
   align-items: stretch;
   overflow: hidden;
@@ -456,8 +456,7 @@ h4 {
 
 .viewer-overlay,
 .viewcube-shell,
-.floating-tools-panel,
-.floating-face-panel {
+.floating-tools-panel {
   display: none !important;
 }
 
@@ -675,6 +674,35 @@ h4 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+}
+
+.face-swatch-block {
+  display: grid;
+  gap: 8px;
+}
+
+.face-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.face-swatch {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1.5px solid var(--line);
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.face-swatch.is-active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1.5px var(--ink) inset;
+}
+
+.face-swatch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 .face-paint-actions {

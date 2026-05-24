@@ -10,3 +10,12 @@ Uso rápido:
 
 Notas:
 - Para usar giroscopio en iOS/Safari: Ajustes → Safari → Movimiento y orientación (si aplica) y luego aceptar el permiso.
+
+Opcional (para correrlo en tu PC sin internet):
+1) Abre PowerShell en esta carpeta.
+2) Ejecuta:
+   python -m http.server 5173 --bind 127.0.0.1
+3) Abre:
+   http://127.0.0.1:5173/index.html
+
+Si tu PC no reconoce `py`, usa `python` (como arriba).

@@ -26,3 +26,5 @@ python -m http.server 5173 --bind 127.0.0.1
 Luego abre:
 
 `http://127.0.0.1:5173/index.html`
+
+Nota: si tu Windows no reconoce `py`, usa `python` (como arriba).

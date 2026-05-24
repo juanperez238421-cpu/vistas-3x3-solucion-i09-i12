@@ -116,6 +116,18 @@ const ORIENTATION_FACE_COLORS = {
   bottom: "#C13FCA",
 };
 
+const FACE_PALETTE_SWATCHES = [
+  { label: "Superior", color: ORIENTATION_FACE_COLORS.top },
+  { label: "Lateral", color: ORIENTATION_FACE_COLORS.left },
+  { label: "Frontal", color: ORIENTATION_FACE_COLORS.front },
+  { label: "Lavanda", color: "#B7B0F0" },
+  { label: "Celeste", color: "#A8CBE8" },
+  { label: "Naranja", color: "#B87333" },
+  { label: "Negro", color: "#1A2735" },
+  { label: "Gris", color: "#C7CDD3" },
+  { label: "Blanco", color: "#FFFFFF" },
+];
+
 const METALLIC_SWATCHES = {
   gold: { color: "#D4AF37", metalness: 0.94, roughness: 0.24 },
   silver: { color: "#C9D1D9", metalness: 0.91, roughness: 0.2 },
@@ -619,6 +631,7 @@ const dom = {
   faceCurrentColorChip: document.querySelector("#face-current-color-chip"),
   faceCurrentColorText: document.querySelector("#face-current-color-text"),
   facePaintColorInput: document.querySelector("#color-face-paint"),
+  facePaletteSwatches: document.querySelector("#face-palette-swatches"),
   applyFacePaintButton: document.querySelector("#apply-face-paint"),
   clearFaceSelectionButton: document.querySelector("#clear-face-selection"),
   resetFacePaintButton: document.querySelector("#reset-face-paint"),
@@ -653,8 +666,12 @@ const dom = {
   quizPanel: document.querySelector("#quiz-panel"),
 };
 
-const paperCtx = dom.paper.getContext("2d");
-const solutionCtx = dom.solution.getContext("2d");
+function hasViewsPanel() {
+  return Boolean(dom.paperShell && dom.paper && dom.solution);
+}
+
+const paperCtx = hasViewsPanel() ? dom.paper.getContext("2d") : null;
+const solutionCtx = hasViewsPanel() ? dom.solution.getContext("2d") : null;
 const geometryLoader = new THREE.BufferGeometryLoader();
 const pieceAnalysisCache = new Map();
 const quizCache = new Map();
@@ -751,6 +768,33 @@ function activePiecePosition() {
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
+}
+
+function normalizeHexColor(value) {
+  if (typeof value !== "string") {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  if (!trimmed.startsWith("#")) {
+    return null;
+  }
+
+  if (trimmed.length === 4) {
+    const [hash, r, g, b] = trimmed;
+    void hash;
+    return `#${r}${r}${g}${g}${b}${b}`.toUpperCase();
+  }
+
+  if (trimmed.length === 7) {
+    return trimmed.toUpperCase();
+  }
+
+  return null;
 }
 
 function mixHexColors(colorA, colorB, factor) {
@@ -1017,14 +1061,21 @@ function resetQuizState() {
 }
 
 function renderToolbar() {
-  dom.paper.classList.toggle("is-erase", state.activeTool === "erase");
-  dom.lineButton.classList.toggle("is-active", state.activeTool === "line");
-  dom.eraseButton.classList.toggle("is-active", state.activeTool === "erase");
-  dom.dashedButton.classList.toggle("is-active", state.dashed);
-  dom.profileButton.classList.toggle("is-active", state.profileSwapped);
+  if (!hasViewsPanel()) {
+    return;
+  }
+
+  dom.paper?.classList?.toggle("is-erase", state.activeTool === "erase");
+  dom.lineButton?.classList?.toggle("is-active", state.activeTool === "line");
+  dom.eraseButton?.classList?.toggle("is-active", state.activeTool === "erase");
+  dom.dashedButton?.classList?.toggle("is-active", state.dashed);
+  dom.profileButton?.classList?.toggle("is-active", state.profileSwapped);
 }
 
 function renderSolutionControls() {
+  if (!hasViewsPanel() || !dom.solutionToggle) {
+    return;
+  }
   dom.solutionToggle.checked = state.solution.visible;
   dom.solutionViewLateral.checked = state.solution.lateral;
   dom.solutionViewAlzado.checked = state.solution.alzado;
@@ -1376,7 +1427,7 @@ function traceRectForSolutionView(viewKey, layout = state.paper.layout) {
 }
 
 function clearSolutionOverlay() {
-  if (!state.paper.layout) {
+  if (!hasViewsPanel() || !solutionCtx || !state.paper.layout) {
     return;
   }
 
@@ -1829,7 +1880,7 @@ function projectPointDynamic(point, axes, bounds) {
 
 /* Solution overlay is rendered from real per-piece projection segments, not from a decorative raster image. */
 function renderSolutionOverlay() {
-  if (!state.paper.layout) {
+  if (!hasViewsPanel() || !solutionCtx || !state.paper.layout) {
     return;
   }
 
@@ -1912,7 +1963,7 @@ function renderSolutionOverlay() {
 }
 
 function maybeRenderDynamicSolutionOverlay() {
-  if (!state.solution.visible || !state.paper.layout || !camera) {
+  if (!hasViewsPanel() || !solutionCtx || !state.solution.visible || !state.paper.layout || !camera) {
     return;
   }
 
@@ -1935,6 +1986,11 @@ function maybeRenderDynamicSolutionOverlay() {
 }
 
 function resizePaperCanvas() {
+  if (!hasViewsPanel() || !paperCtx || !solutionCtx) {
+    state.paper.layout = null;
+    return;
+  }
+
   const width = Math.max(Math.round(dom.paperShell.clientWidth), 1);
   const height = Math.max(Math.round(dom.paperShell.clientHeight), 1);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1963,6 +2019,10 @@ function snapToBoard(value, step) {
 }
 
 function pointFromEvent(event) {
+  if (!hasViewsPanel() || !dom.paper || !state.paper.layout) {
+    return null;
+  }
+
   const rect = dom.paper.getBoundingClientRect();
   const metrics = state.paper.layout;
   const x = clamp(event.clientX - rect.left, 0, metrics.width);
@@ -2099,7 +2159,7 @@ function drawMiniature() {
 }
 
 function renderPaper() {
-  if (!state.paper.layout) {
+  if (!hasViewsPanel() || !paperCtx || !solutionCtx || !state.paper.layout) {
     return;
   }
 
@@ -2165,6 +2225,9 @@ function lineHitTest(point) {
 
 function handlePaperClick(event) {
   const point = pointFromEvent(event);
+  if (!point) {
+    return;
+  }
 
   if (state.activeTool === "erase") {
     const hitIndex = lineHitTest(point);
@@ -3184,6 +3247,62 @@ function openFaceEditor() {
   dom.faceEditorPanel.hidden = false;
 }
 
+function updateFacePaletteActiveState() {
+  if (!dom.facePaletteSwatches) {
+    return;
+  }
+
+  const current = normalizeHexColor(state.viewer.colors.facePaint) || state.viewer.colors.facePaint;
+  const currentUpper = String(current).toUpperCase();
+
+  Array.from(dom.facePaletteSwatches.querySelectorAll("button.face-swatch")).forEach((button) => {
+    const swatchColor = String(button.dataset.color || "").toUpperCase();
+    const isActive = swatchColor === currentUpper;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", isActive ? "true" : "false");
+  });
+}
+
+function setFacePaintColor(nextColor, options = {}) {
+  const normalized = normalizeHexColor(nextColor) || nextColor;
+  state.viewer.colors.facePaint = normalized;
+
+  if (options.syncInput !== false && dom.facePaintColorInput) {
+    const inputUpper = String(dom.facePaintColorInput.value || "").toUpperCase();
+    const normalizedUpper = String(normalized || "").toUpperCase();
+    if (inputUpper !== normalizedUpper) {
+      dom.facePaintColorInput.value = normalized;
+    }
+  }
+
+  updateFacePaletteActiveState();
+}
+
+function renderFacePaletteSwatches() {
+  if (!dom.facePaletteSwatches) {
+    return;
+  }
+
+  dom.facePaletteSwatches.replaceChildren();
+
+  FACE_PALETTE_SWATCHES.forEach((swatch) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "face-swatch";
+    button.dataset.color = swatch.color;
+    button.title = swatch.label;
+    button.setAttribute("aria-label", swatch.label);
+    button.setAttribute("aria-pressed", "false");
+    button.style.background = swatch.color;
+    button.addEventListener("click", () => {
+      setFacePaintColor(swatch.color, { syncInput: true });
+    });
+    dom.facePaletteSwatches.append(button);
+  });
+
+  updateFacePaletteActiveState();
+}
+
 function renderFaceEditor() {
   const data = selectionData();
   const count = state.viewer.selectedClusters.length;
@@ -4066,58 +4185,61 @@ function initThree() {
 }
 
 function bindEvents() {
-  dom.lineButton.addEventListener("click", () => {
-    state.activeTool = "line";
-    state.pendingLineStart = null;
-    state.previewLine = null;
-    renderToolbar();
-    renderPaper();
-  });
+  if (hasViewsPanel()) {
+    dom.lineButton?.addEventListener?.("click", () => {
+      state.activeTool = "line";
+      state.pendingLineStart = null;
+      state.previewLine = null;
+      renderToolbar();
+      renderPaper();
+    });
 
-  dom.eraseButton.addEventListener("click", () => {
-    state.activeTool = "erase";
-    state.pendingLineStart = null;
-    state.previewLine = null;
-    renderToolbar();
-    renderPaper();
-  });
+    dom.eraseButton?.addEventListener?.("click", () => {
+      state.activeTool = "erase";
+      state.pendingLineStart = null;
+      state.previewLine = null;
+      renderToolbar();
+      renderPaper();
+    });
 
-  dom.dashedButton.addEventListener("click", () => {
-    state.dashed = !state.dashed;
-    renderToolbar();
-    renderPaper();
-  });
+    dom.dashedButton?.addEventListener?.("click", () => {
+      state.dashed = !state.dashed;
+      renderToolbar();
+      renderPaper();
+    });
 
-  dom.profileButton.addEventListener("click", () => {
-    state.profileSwapped = !state.profileSwapped;
-    renderToolbar();
-    renderPaper();
-  });
+    dom.profileButton?.addEventListener?.("click", () => {
+      state.profileSwapped = !state.profileSwapped;
+      renderToolbar();
+      renderPaper();
+    });
 
-  dom.clearButton.addEventListener("click", () => {
-    clearDrawing(true);
-  });
+    dom.clearButton?.addEventListener?.("click", () => {
+      clearDrawing(true);
+    });
 
-  dom.saveButton.addEventListener("click", downloadCanvasPng);
-  dom.saveReferenceButton.addEventListener("click", downloadReferencePng);
-  dom.saveReferenceInlineButton.addEventListener("click", downloadReferencePng);
-  dom.solutionToggle.addEventListener("change", (event) => {
-    state.solution.visible = event.target.checked;
-    renderSolutionControls();
-    renderSolutionOverlay();
-  });
-  dom.solutionViewLateral.addEventListener("change", (event) => {
-    state.solution.lateral = event.target.checked;
-    renderSolutionOverlay();
-  });
-  dom.solutionViewAlzado.addEventListener("change", (event) => {
-    state.solution.alzado = event.target.checked;
-    renderSolutionOverlay();
-  });
-  dom.solutionViewPlanta.addEventListener("change", (event) => {
-    state.solution.planta = event.target.checked;
-    renderSolutionOverlay();
-  });
+    dom.saveButton?.addEventListener?.("click", downloadCanvasPng);
+    dom.saveReferenceButton?.addEventListener?.("click", downloadReferencePng);
+    dom.saveReferenceInlineButton?.addEventListener?.("click", downloadReferencePng);
+
+    dom.solutionToggle?.addEventListener?.("change", (event) => {
+      state.solution.visible = event.target.checked;
+      renderSolutionControls();
+      renderSolutionOverlay();
+    });
+    dom.solutionViewLateral?.addEventListener?.("change", (event) => {
+      state.solution.lateral = event.target.checked;
+      renderSolutionOverlay();
+    });
+    dom.solutionViewAlzado?.addEventListener?.("change", (event) => {
+      state.solution.alzado = event.target.checked;
+      renderSolutionOverlay();
+    });
+    dom.solutionViewPlanta?.addEventListener?.("change", (event) => {
+      state.solution.planta = event.target.checked;
+      renderSolutionOverlay();
+    });
+  }
 
   if (dom.gyroToggle) {
     dom.gyroToggle.addEventListener("click", () => {
@@ -4152,14 +4274,16 @@ function bindEvents() {
     });
   });
 
-  dom.paper.addEventListener("click", handlePaperClick);
-  dom.paper.addEventListener("mousemove", handlePaperMove);
-  dom.paper.addEventListener("mouseleave", () => {
-    if (state.previewLine) {
-      state.previewLine = null;
-      renderPaper();
-    }
-  });
+  if (hasViewsPanel()) {
+    dom.paper?.addEventListener?.("click", handlePaperClick);
+    dom.paper?.addEventListener?.("mousemove", handlePaperMove);
+    dom.paper?.addEventListener?.("mouseleave", () => {
+      if (state.previewLine) {
+        state.previewLine = null;
+        renderPaper();
+      }
+    });
+  }
 
   dom.viewerStatusCard.addEventListener("click", () => {
     if (state.viewer.menuOpen) {
@@ -4221,7 +4345,7 @@ function bindEvents() {
   });
 
   dom.facePaintColorInput.addEventListener("input", (event) => {
-    state.viewer.colors.facePaint = event.target.value;
+    setFacePaintColor(event.target.value, { syncInput: false });
   });
 
   dom.applyFacePaintButton.addEventListener("click", () => {
@@ -4301,7 +4425,8 @@ async function init() {
   dom.gridColorInput.value = state.viewer.colors.grid;
   dom.backgroundColorInput.value = state.viewer.colors.background;
   dom.accentColorInput.value = state.viewer.colors.accent;
-  dom.facePaintColorInput.value = state.viewer.colors.facePaint;
+  setFacePaintColor(state.viewer.colors.facePaint, { syncInput: true });
+  renderFacePaletteSwatches();
   setRotationEnabled(SOLUTION_START_ROTATION_ENABLED);
 
   if (GYRO_DEFAULT_ENABLED && "DeviceOrientationEvent" in window) {
@@ -4320,7 +4445,7 @@ async function init() {
   renderToolbar();
   renderSolutionControls();
 
-  if (SOLUTION_LOCK_SOLUTION) {
+  if (SOLUTION_LOCK_SOLUTION && hasViewsPanel()) {
     dom.solutionToggle.checked = true;
     dom.solutionToggle.disabled = true;
     dom.solutionViewLateral.checked = true;
@@ -4340,11 +4465,15 @@ async function init() {
   renderTheoryCards();
   renderQuiz();
   updateFaceSelectionStatus();
-  resizePaperCanvas();
+  if (hasViewsPanel()) {
+    resizePaperCanvas();
+  }
   initThree();
   bindEvents();
   await loadCurrentPiece();
-  void preloadAllSolutions();
+  if (hasViewsPanel()) {
+    void preloadAllSolutions();
+  }
 }
 
 init().catch((error) => {

@@ -245,6 +245,11 @@
                 </label>
               </div>
 
+              <div class="face-swatch-block" aria-label="Paleta de colores">
+                <p class="card-kicker">Paleta</p>
+                <div id="face-palette-swatches" class="face-swatch-grid"></div>
+              </div>
+
               <p class="context-help">
                 Click izquierdo selecciona. <strong>Shift + click</strong> suma o quita caras.
               </p>
@@ -261,95 +266,6 @@
                 </button>
               </div>
             </aside>
-          </div>
-        </div>
-      </section>
-
-      <section class="board-panel panel">
-        <header class="panel-head board-head">
-          <div>
-            <p class="kicker">Panel de vistas</p>
-            <h2>Trazo</h2>
-          </div>
-
-          <div class="tool-row">
-            <button id="tool-line" class="tool-button is-active" type="button">
-              Recta
-            </button>
-            <button id="toggle-dashed" class="tool-button" type="button">
-              Discontinua
-            </button>
-            <button id="tool-erase" class="tool-button" type="button">
-              Borrar
-            </button>
-            <button id="toggle-profile" class="tool-button" type="button">
-              Perfil
-            </button>
-            <button id="clear-board" class="tool-button" type="button">
-              Limpiar
-            </button>
-            <button id="save-image" class="tool-button" type="button">
-              PNG
-            </button>
-            <button id="save-reference-image" class="tool-button" type="button">
-              PNG referencia
-            </button>
-          </div>
-
-          <div class="solution-controls" aria-label="Ayudas de solucion">
-            <label class="trace-check trace-check-primary">
-              <input id="toggle-solution" type="checkbox" />
-              <span>Mostrar soluci&oacute;n</span>
-            </label>
-
-            <div class="trace-check-group">
-              <label class="trace-check">
-                <input id="toggle-solution-lateral" type="checkbox" checked />
-                <span>Lateral</span>
-              </label>
-              <label class="trace-check">
-                <input id="toggle-solution-alzado" type="checkbox" checked />
-                <span>Alzado</span>
-              </label>
-              <label class="trace-check">
-                <input id="toggle-solution-planta" type="checkbox" checked />
-                <span>Planta</span>
-              </label>
-            </div>
-
-            <div class="solution-legend" aria-label="Leyenda de proyecciones">
-              <span class="solution-legend-item">
-                <span class="solution-swatch solution-swatch-lateral" aria-hidden="true"></span>
-                Lateral
-              </span>
-              <span class="solution-legend-item">
-                <span class="solution-swatch solution-swatch-alzado" aria-hidden="true"></span>
-                Alzado
-              </span>
-              <span class="solution-legend-item">
-                <span class="solution-swatch solution-swatch-planta" aria-hidden="true"></span>
-                Planta
-              </span>
-            </div>
-
-            <button id="save-reference-image-inline" class="tool-button" type="button">
-              Descargar referencia
-            </button>
-          </div>
-        </header>
-
-        <div id="paper-shell" class="paper-shell">
-          <div class="paper-stack">
-            <canvas
-              id="paper-canvas"
-              class="paper-canvas"
-              aria-label="Panel de vistas"
-            ></canvas>
-            <canvas
-              id="solution-canvas"
-              class="paper-canvas paper-solution-canvas"
-              aria-hidden="true"
-            ></canvas>
           </div>
         </div>
       </section>
