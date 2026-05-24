@@ -1,0 +1,12 @@
+Vistas 3x3 — Solución (I09 + I12)
+
+Enlace web (GitHub Pages):
+https://juanperez238421-cpu.github.io/vistas-3x3-solucion-i09-i12/
+
+Uso rápido:
+- Modelo 1 (I09) / Modelo 2 (I12) cambian el ejercicio.
+- Rotación táctil/mouse: siempre activa.
+- Botón “Giroscopio”: activa control por sensor (en iPhone/iPad puede pedir permiso).
+
+Notas:
+- Para usar giroscopio en iOS/Safari: Ajustes → Safari → Movimiento y orientación (si aplica) y luego aceptar el permiso.
